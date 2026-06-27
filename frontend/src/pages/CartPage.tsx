@@ -19,7 +19,7 @@ const CartPage = () => {
 
   return (
     <Row>
-      <Meta title="Nutrition-Strat Cart" />
+      <Meta title="aloev-yassine Cart" />
       <h4 className="shopping-cart-title fw-bold">Shopping Cart</h4>
       <Col md={8}>
         <CartProductList productId={productId} qty={qty} />

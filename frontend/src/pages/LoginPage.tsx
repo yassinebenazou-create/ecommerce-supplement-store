@@ -30,7 +30,7 @@ const LoginPage = () => {
 
   return (
     <>
-      <Meta title="Nutrition-Strat Login" />
+      <Meta title="aloev-yassine Login" />
       <UserLoginForm redirect={redirect} />
     </>
   );

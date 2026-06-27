@@ -8,7 +8,7 @@ const AdminProductListPage = () => {
 
   return (
     <>
-      <Meta title="Nutrition-Strat Product-List" />
+      <Meta title="aloev-yassine Product-List" />
       <Row className="align-items-center">
         <Col>
           <h2>Products</h2>

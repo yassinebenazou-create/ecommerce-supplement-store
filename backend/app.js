@@ -13,6 +13,7 @@ const productRoutes = require('./routes/productRoutes');
 const userRoutes = require('./routes/userRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const uploadRoutes = require('./routes/uploadRoutes.js');
+const adminRoutes = require('./routes/adminRoutes');
 
 module.exports = () => {
   const app = express();
@@ -60,6 +61,7 @@ module.exports = () => {
   app.use('/api/users', userRoutes);
   app.use('/api/orders', orderRoutes);
   app.use('/api/upload', uploadRoutes);
+  app.use('/api/admin', adminRoutes);
 
   app.get('/api/config/paypal', (req, res) =>
     res.send(process.env.PAYPAL_CLIENT_ID)

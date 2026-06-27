@@ -18,7 +18,7 @@ const Meta = ({ title, description, keywords }: Props) => {
 };
 
 Meta.defaultProps = {
-  title: 'Welcome to Nutri-Strat',
+  title: 'Welcome to aloev-yassine',
   keywords: 'supplements, buy proteins, bcaa',
   description: 'Sells high quality health supplements',
 };

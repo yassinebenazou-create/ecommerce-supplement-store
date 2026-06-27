@@ -9,7 +9,7 @@ import PlaceOrder from '../features/order/PlaceOrder';
 const PlaceOrderPage = () => {
   return (
     <>
-      <Meta title="Nutrition-Strat Place Order" />
+      <Meta title="aloev-yassine Place Order" />
       <CheckoutSteps step1 step2 step3 step4 />
       <Row>
         <Col md={8}>

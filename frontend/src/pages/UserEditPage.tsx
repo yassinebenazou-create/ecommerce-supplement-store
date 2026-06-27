@@ -7,7 +7,7 @@ import UserEditForm from '../features/user/UserEditForm';
 const UserEditPage = () => {
   return (
     <>
-      <Meta title="Nutrition-Strat User-Edit" />
+      <Meta title="aloev-yassine User-Edit" />
       <Link to="/admin/userlist" className="btn btn-dark my-3">
         Go Back
       </Link>

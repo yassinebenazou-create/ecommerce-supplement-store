@@ -1,9 +1,12 @@
 const path = require('path');
+const http = require('http');
 const dotenv = require('dotenv');
 const colors = require('colors');
+const { Server } = require('socket.io');
 
-const app = require('./app');
+const createApp = require('./app');
 const connectDB = require('./config/db');
+const registerLocationSocket = require('./socket/locationSocket');
 
 if (process.env.NODE_ENV === 'test') {
   dotenv.config({
@@ -16,8 +19,19 @@ if (process.env.NODE_ENV === 'test') {
 connectDB();
 
 const PORT = process.env.PORT;
+const app = createApp();
+const server = http.createServer(app);
 
-app().listen(
+const io = new Server(server, {
+  cors: {
+    origin: true,
+    credentials: true,
+  },
+});
+
+registerLocationSocket(io);
+
+server.listen(
   PORT,
   console.log(
     `Server running in ${process.env.NODE_ENV} mode on port ${PORT}`.yellow.bold

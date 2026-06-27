@@ -9,6 +9,7 @@ import ErrorMessage from '../../components/ErrorMessage';
 import { useAppDispatch } from '../../app/hooks';
 import { useFetchUserMutation } from './userApiSlice';
 import { setUser } from '../../features/auth/authSlice';
+import { useI18n } from '../../i18n/I18nProvider';
 
 type Props = {
   redirect?: string;
@@ -16,6 +17,7 @@ type Props = {
 
 const UserLoginForm = ({ redirect = '/' }: Props) => {
   const dispatch = useAppDispatch();
+  const { t } = useI18n();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -42,14 +44,14 @@ const UserLoginForm = ({ redirect = '/' }: Props) => {
     <Container>
       <Row className="justify-content-md-center">
         <Col xs={12} md={6}>
-          <h4 data-cy="sign-in">Sign In</h4>
+          <h4 data-cy="sign-in">{t('login.title')}</h4>
 
           <Form onSubmit={submitHandler}>
             <Form.Group controlId="email">
-              <Form.Label>Email Address</Form.Label>
+              <Form.Label>{t('login.email')}</Form.Label>
               <Form.Control
                 type="email"
-                placeholder="Enter Email"
+                placeholder={t('login.emailPlaceholder')}
                 data-cy="email"
                 data-testid="user-login-email"
                 value={email}
@@ -58,10 +60,10 @@ const UserLoginForm = ({ redirect = '/' }: Props) => {
             </Form.Group>
 
             <Form.Group controlId="password" className="py-3">
-              <Form.Label>Password</Form.Label>
+              <Form.Label>{t('login.password')}</Form.Label>
               <Form.Control
                 type="password"
-                placeholder="Enter Password"
+                placeholder={t('login.passwordPlaceholder')}
                 data-cy="password"
                 data-testid="user-login-password"
                 value={password}
@@ -70,17 +72,17 @@ const UserLoginForm = ({ redirect = '/' }: Props) => {
             </Form.Group>
 
             <Button type="submit" variant="primary" data-testid="submit-btn">
-              Sign In
+              {t('login.title')}
             </Button>
           </Form>
 
           <Row className="py-3">
             <Col>
-              New Customer?{' '}
+              {t('login.newCustomer')}{' '}
               <Link
                 to={redirect ? `/register?redirect=${redirect}` : '/register'}
               >
-                &nbsp;Register
+                &nbsp;{t('login.register')}
               </Link>
             </Col>
           </Row>

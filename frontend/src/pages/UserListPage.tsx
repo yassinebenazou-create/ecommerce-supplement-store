@@ -6,7 +6,7 @@ import UserList from '../features/user/UserList';
 const UserListPage = () => {
   return (
     <>
-      <Meta title="Nutrition-Strat User-List" />
+      <Meta title="aloev-yassine User-List" />
       <h2>Users</h2>
       <UserList />
     </>

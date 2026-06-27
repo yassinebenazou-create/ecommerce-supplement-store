@@ -17,6 +17,7 @@ import ErrorMessage from '../../components/ErrorMessage';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { useFetchProductDetailQuery } from '../product/productApiSlice';
 import { addItem, removeItem } from './cartSlice';
+import { normalizeImageUrl } from '../../services/image';
 
 type Props = {
   productId?: string;
@@ -82,7 +83,7 @@ const CartProductList = ({ productId, qty = 1 }: Props) => {
                 <Row className="shopping-cart-row">
                   <Col md={2}>
                     <Image
-                      src={item.image}
+                      src={normalizeImageUrl(item.image)}
                       alt={item.name}
                       fluid
                       rounded

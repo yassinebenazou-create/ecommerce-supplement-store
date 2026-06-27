@@ -11,7 +11,7 @@ const ShippingPage = () => {
     <Container>
       <Row className="justify-content-md-center">
         <Col xs={12} md={6}>
-          <Meta title="Nutrition-Strat Shipping" />
+      <Meta title="aloev-yassine Shipping" />
           <CheckoutSteps step1 step2 />
           <h4 className="mb-3">SHIPPING ADDRESSS</h4>
           <ShippingAddressForm />

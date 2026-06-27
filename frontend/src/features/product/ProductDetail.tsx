@@ -8,6 +8,7 @@ import Loader from '../../components/Loader';
 import { useFetchProductDetailQuery } from './productApiSlice';
 import Rating from '../../components/Rating';
 import AddToCart from '../../components/AddToCart';
+import { normalizeImageUrl } from '../../services/image';
 
 const ProductDetail = () => {
   const params = useParams();
@@ -28,7 +29,7 @@ const ProductDetail = () => {
     <Row>
       <Col md={6}>
         <Image
-          src={data?.image}
+          src={normalizeImageUrl(data?.image)}
           alt={data?.name}
           fluid
           className="product-image"

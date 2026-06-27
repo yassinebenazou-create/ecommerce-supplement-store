@@ -52,7 +52,7 @@ const UserList = () => {
           </tr>
         </thead>
         <tbody>
-          {data?.map((user) => (
+          {data?.users.map((user) => (
             <tr key={user._id} data-cy="user-list">
               <td>{user._id}</td>
               <td>{user.name}</td>

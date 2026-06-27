@@ -6,12 +6,14 @@ import Loader from '../../components/Loader';
 import ErrorMessage from '../../components/ErrorMessage';
 
 import { useFetchProductTrendingListQuery } from './productApiSlice';
+import { useI18n } from '../../i18n/I18nProvider';
 
 type Props = {
   category: 'bcaa' | 'protein';
 };
 
 const TrendingProducts = ({ category }: Props) => {
+  const { t } = useI18n();
   const { isLoading, isError, error, data } =
     useFetchProductTrendingListQuery(category);
 
@@ -30,7 +32,10 @@ const TrendingProducts = ({ category }: Props) => {
           <Col>
             <h5 className="fw-bold">
               <i className="fas fa-poll"></i>
-              &nbsp; TRENDING IN {`${category.toUpperCase()}`}{' '}
+              &nbsp;
+              {t('home.trendingIn', {
+                category: category.toUpperCase(),
+              })}
             </h5>
           </Col>
         </Row>

@@ -16,11 +16,20 @@ const protect = asyncHandler(async (req, res, next) => {
 
       req.user = await User.findById(decoded.id).select('-password');
 
+      if (!req.user) {
+        res.status(401);
+        throw new Error('Not authorized, user no longer exists');
+      }
+
       next();
     } catch (error) {
       console.error(error);
-      res.status(404);
-      throw new Error('Not authorized token failed');
+      res.status(401);
+      // Provide specific error message for expired tokens
+      if (error.name === 'TokenExpiredError') {
+        throw new Error('Token expired, please login again');
+      }
+      throw new Error('Not authorized, token failed');
     }
   }
 

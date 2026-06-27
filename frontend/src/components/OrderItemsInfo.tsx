@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 
 import Message from './Message';
 import type { OrderDetails } from '../features/order/orderApiSlice';
+import { normalizeImageUrl } from '../services/image';
 
 type Props = {
   data?: OrderDetails;
@@ -21,7 +22,12 @@ const OrderItemsInfo = ({ data }: Props) => {
             <ListGroup.Item key={index}>
               <Row>
                 <Col md={1}>
-                  <Image src={item.image} alt={item.name} fluid rounded />
+                  <Image
+                    src={normalizeImageUrl(item.image)}
+                    alt={item.name}
+                    fluid
+                    rounded
+                  />
                 </Col>
                 <Col>
                   <Link to={`/products/${item.product}`}>{item.name}</Link>

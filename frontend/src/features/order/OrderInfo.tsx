@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import Message from '../../components/Message';
 
 import { useAppSelector } from '../../app/hooks';
+import { normalizeImageUrl } from '../../services/image';
 
 const OrderInfo = () => {
   const cart = useAppSelector((state) => state.cart);
@@ -36,7 +37,12 @@ const OrderInfo = () => {
               <ListGroup.Item key={index} data-cy="order-item">
                 <Row>
                   <Col md={1}>
-                    <Image src={item.image} alt={item.name} fluid rounded />
+                    <Image
+                      src={normalizeImageUrl(item.image)}
+                      alt={item.name}
+                      fluid
+                      rounded
+                    />
                   </Col>
                   <Col>
                     <Link to={`/products/${item.product}`}>{item.name}</Link>

@@ -6,7 +6,8 @@ export interface User {
   name: string;
   email: string;
   isAdmin: boolean;
-  token: string;
+  token?: string;
+  createdAt?: string;
 }
 
 export interface Profile {
@@ -14,6 +15,13 @@ export interface Profile {
   name: string;
   email: string;
   isAdmin: boolean;
+}
+
+export interface UserListResponse {
+  users: User[];
+  page: number;
+  pages: number;
+  totalUsers: number;
 }
 
 export const userApiSlice = createApi({
@@ -73,9 +81,16 @@ export const userApiSlice = createApi({
         },
       }),
 
-      userList: builder.query<User[], boolean | void>({
-        query() {
-          return '/';
+      userList: builder.query<
+        UserListResponse,
+        { page?: number; keyword?: string; pageSize?: number } | void
+      >({
+        query(args) {
+          const page = args?.page || 1;
+          const keyword = args?.keyword || '';
+          const pageSize = args?.pageSize || 10;
+
+          return `/?pageNumber=${page}&keyword=${keyword}&pageSize=${pageSize}`;
         },
       }),
 

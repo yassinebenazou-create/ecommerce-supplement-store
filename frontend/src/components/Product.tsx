@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 
 import Rating from './Rating';
 import type { Product as Data } from '../features/product/productApiSlice';
+import { normalizeImageUrl } from '../services/image';
 
 type Props = {
   product: Data;
@@ -18,7 +19,7 @@ const Product = ({ product, redirect }: Props) => {
   return (
     <Card className="my-3 p-3 rounded" style={{ width: '16rem' }}>
       <Link to={link}>
-        <Card.Img src={product.image} />
+        <Card.Img src={normalizeImageUrl(product.image)} />
       </Link>
 
       <Card.Body>

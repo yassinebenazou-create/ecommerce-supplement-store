@@ -22,7 +22,7 @@ const PaymentPage = () => {
     <Container>
       <Row className="justify-content-md-center">
         <Col xs={12} md={6}>
-          <Meta title="Nutrition-Strat Payment" />
+      <Meta title="aloev-yassine Payment" />
           <CheckoutSteps step1 step2 step3 />
           <h4 className="mb-3">PAYMENT METHOD</h4>
           <PaymentMethodForm />

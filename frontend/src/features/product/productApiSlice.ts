@@ -1,6 +1,13 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 
-import { RootState } from '../../app/store';
+type AuthStateShape = {
+  auth: {
+    user?: {
+      token?: string;
+    } | null;
+  };
+};
 
 export interface Product {
   __v: number;
@@ -41,7 +48,7 @@ export const productApiSlice = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: '/api/products',
     prepareHeaders(headers, api) {
-      const token = (api.getState() as RootState).auth.user?.token;
+      const token = (api.getState() as AuthStateShape).auth.user?.token;
       if (token) {
         headers.set('authorization', `Bearer ${token}`);
       }
@@ -53,10 +60,15 @@ export const productApiSlice = createApi({
     return {
       fetchProductList: builder.query<
         ProductList,
-        { keyword?: string; page?: number; category?: string }
+        {
+          keyword?: string;
+          page?: number;
+          category?: string;
+          pageSize?: number;
+        }
       >({
-        query({ keyword = '', page = 1, category = '' }) {
-          return `?category=${category}&pageNumber=${page}&keyword=${keyword}`;
+        query({ keyword = '', page = 1, category = '', pageSize = 15 }) {
+          return `?category=${category}&pageNumber=${page}&keyword=${keyword}&pageSize=${pageSize}`;
         },
       }),
 
@@ -87,9 +99,24 @@ export const productApiSlice = createApi({
         },
       }),
 
-      createProduct: builder.mutation<Product, boolean | void>({
-        query() {
-          return { url: '/', method: 'POST' };
+      createProduct: builder.mutation<
+        Product,
+        | Partial<
+            Pick<
+              Product,
+              | 'name'
+              | 'price'
+              | 'image'
+              | 'description'
+              | 'brand'
+              | 'category'
+              | 'countInStock'
+            >
+          >
+        | void
+      >({
+        query(args) {
+          return { url: '/', method: 'POST', body: args || {} };
         },
       }),
 
@@ -116,6 +143,53 @@ export const productApiSlice = createApi({
           return { url: `/${productId}`, method: 'DELETE' };
         },
       }),
+
+      uploadProductImage: builder.mutation<string, FormData>({
+        async queryFn(formData, api) {
+          try {
+            const token = (api.getState() as AuthStateShape).auth.user?.token;
+            const response = await fetch('/api/upload', {
+              method: 'POST',
+              headers: token
+                ? {
+                    authorization: `Bearer ${token}`,
+                  }
+                : undefined,
+              body: formData,
+            });
+
+            const responseText = await response.text();
+
+            if (!response.ok) {
+              let message = responseText || 'Upload failed';
+
+              try {
+                const parsed = JSON.parse(responseText) as {
+                  message?: string;
+                  error?: string;
+                };
+                message = parsed.message || parsed.error || message;
+              } catch {}
+
+              return {
+                error: {
+                  status: response.status,
+                  data: { message },
+                } as FetchBaseQueryError,
+              };
+            }
+
+            return { data: responseText };
+          } catch (error) {
+            return {
+              error: {
+                status: 'FETCH_ERROR',
+                error: error instanceof Error ? error.message : 'Upload failed',
+              } as FetchBaseQueryError,
+            };
+          }
+        },
+      }),
     };
   },
 });
@@ -129,4 +203,5 @@ export const {
   useCreateProductMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
+  useUploadProductImageMutation,
 } = productApiSlice;

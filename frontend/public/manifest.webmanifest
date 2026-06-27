@@ -1,6 +1,6 @@
 {
-  "short_name": "Nutri Strat",
-  "name": "Nutrition Strat",
+  "short_name": "aloev-yassine",
+  "name": "aloev-yassine",
   "icons": [
     {
       "src": "favicon.ico",
@@ -39,7 +39,7 @@
   "display": "standalone",
   "theme_color": "#2780e3",
   "background_color": "#ffffff",
-  "description": "Nutrition-Strat is a ecommerce website for buying high quality suppliment products.",
+  "description": "aloev-yassine is an ecommerce website for buying high quality supplement products.",
   "lang": "en",
   "categories": ["ecommerce"],
   "screenshots": [

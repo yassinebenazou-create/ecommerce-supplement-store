@@ -109,8 +109,30 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 // @route     GET /api/users
 // @access    Private/Admin
 const getUsers = asyncHandler(async (req, res) => {
-  const users = await User.find({});
-  res.json(users);
+  const pageSize = Number(req.query.pageSize) || 10;
+  const page = Number(req.query.pageNumber) || 1;
+  const keyword = req.query.keyword
+    ? {
+        $or: [
+          { name: { $regex: req.query.keyword, $options: 'i' } },
+          { email: { $regex: req.query.keyword, $options: 'i' } },
+        ],
+      }
+    : {};
+
+  const count = await User.countDocuments(keyword);
+  const users = await User.find(keyword)
+    .select('-password')
+    .sort({ createdAt: -1 })
+    .limit(pageSize)
+    .skip(pageSize * (page - 1));
+
+  res.json({
+    users,
+    page,
+    pages: Math.ceil(count / pageSize) || 1,
+    totalUsers: count,
+  });
 });
 
 // @dec       Delete a user
@@ -119,6 +141,11 @@ const getUsers = asyncHandler(async (req, res) => {
 const deleteUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id);
   if (user) {
+    if (req.user._id.toString() === user._id.toString()) {
+      res.status(400);
+      throw new Error('You cannot delete your own admin account');
+    }
+
     await user.remove();
     res.json({ message: 'User removed' });
   } else {

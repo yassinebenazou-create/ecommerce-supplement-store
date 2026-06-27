@@ -6,6 +6,7 @@ import Loader from '../../components/Loader';
 import ErrorMessage from '../../components/ErrorMessage';
 
 import { useFetchProductTopListQuery } from './productApiSlice';
+import { normalizeImageUrl } from '../../services/image';
 
 const ProductCarousel = () => {
   const [index, setIndex] = useState(0);
@@ -37,7 +38,11 @@ const ProductCarousel = () => {
           <Carousel.Item key={product._id}>
             <Link to={`/products/${product._id}`}>
               <div className="d-flex justify-content-center">
-                <Image src={product.image} alt={product.name} fluid />
+                <Image
+                  src={normalizeImageUrl(product.image)}
+                  alt={product.name}
+                  fluid
+                />
                 <Carousel.Caption className="carousel-caption">
                   <h3>
                     {product.name} (${product.price})

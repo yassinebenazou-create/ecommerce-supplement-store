@@ -4,12 +4,15 @@ import { LinkContainer } from 'react-router-bootstrap';
 
 import { useAppSelector, useAppDispatch } from '../app/hooks';
 import { setUser } from '../features/auth/authSlice';
+import { useI18n } from '../i18n/I18nProvider';
+import { Language, languageLabels } from '../i18n/translations';
 import SearchBox from './SearchBox';
 
 const Header = () => {
   const dispatch = useAppDispatch();
+  const { language, setLanguage, t } = useI18n();
   const user = useAppSelector((state) => state.auth.user);
-  const cartItems = useAppSelector(state => state.cart.cartItems);
+  const cartItems = useAppSelector((state) => state.cart.cartItems);
 
   const logoutHandler = () => {
     dispatch(setUser(null));
@@ -26,7 +29,7 @@ const Header = () => {
       >
         <Container>
           <LinkContainer to="/">
-            <Navbar.Brand className="fw-bold">Nutrition-Strat</Navbar.Brand>
+            <Navbar.Brand className="fw-bold">aloev-yassine</Navbar.Brand>
           </LinkContainer>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">
@@ -35,10 +38,10 @@ const Header = () => {
                 to="/collections/protein"
                 data-cy="nav-btn-protein"
               >
-                <Nav.Link className="fw-bold">Protein</Nav.Link>
+                <Nav.Link className="fw-bold">{t('nav.protein')}</Nav.Link>
               </LinkContainer>
               <NavDropdown
-                title="Essentials"
+                title={t('nav.essentials')}
                 id="basic-nav-dropdown"
                 className="fw-bold"
                 data-cy="nav-btn-essentials"
@@ -60,7 +63,7 @@ const Header = () => {
                 </LinkContainer>
               </NavDropdown>
               <NavDropdown
-                title="More"
+                title={t('nav.more')}
                 id="basic-nav-dropdown"
                 className="fw-bold"
                 data-cy="nav-btn-more"
@@ -80,25 +83,50 @@ const Header = () => {
             <Nav className="ml-auto nav-right-items">
               <SearchBox />
               &nbsp; &nbsp; &nbsp;
+              <NavDropdown
+                title={t('language.label')}
+                id="language-menu"
+                data-cy="nav-btn-language"
+              >
+                {(Object.keys(languageLabels) as Language[]).map((code) => (
+                  <NavDropdown.Item
+                    key={code}
+                    active={language === code}
+                    onClick={() => setLanguage(code)}
+                  >
+                    {languageLabels[code]}
+                  </NavDropdown.Item>
+                ))}
+              </NavDropdown>
               {user && user.isAdmin && (
                 <NavDropdown
-                  title="Admin"
+                  title={t('nav.admin')}
                   id="adminmenu"
                   data-cy="nav-btn-admin"
                 >
-                  <LinkContainer to="/admin/userlist" data-cy="nav-btn-users">
-                    <NavDropdown.Item>Users</NavDropdown.Item>
+                  <LinkContainer
+                    to="/admin/dashboard"
+                    data-cy="nav-btn-dashboard"
+                  >
+                    <NavDropdown.Item>{t('nav.dashboard')}</NavDropdown.Item>
+                  </LinkContainer>
+
+                  <LinkContainer to="/admin/users" data-cy="nav-btn-users">
+                    <NavDropdown.Item>{t('nav.users')}</NavDropdown.Item>
                   </LinkContainer>
 
                   <LinkContainer
-                    to="/admin/productlist"
+                    to="/admin/products"
                     data-cy="nav-btn-products"
                   >
-                    <NavDropdown.Item>Products</NavDropdown.Item>
+                    <NavDropdown.Item>{t('nav.products')}</NavDropdown.Item>
                   </LinkContainer>
 
-                  <LinkContainer to="/admin/orderlist" data-cy="nav-btn-orders">
-                    <NavDropdown.Item>Orders</NavDropdown.Item>
+                  <LinkContainer to="/admin/orders" data-cy="nav-btn-orders">
+                    <NavDropdown.Item>{t('nav.orders')}</NavDropdown.Item>
+                  </LinkContainer>
+                  <LinkContainer to="/admin/live-map">
+                    <NavDropdown.Item>{t('nav.liveMap')}</NavDropdown.Item>
                   </LinkContainer>
                 </NavDropdown>
               )}
@@ -112,26 +140,29 @@ const Header = () => {
                 >
                   <LinkContainer to="/profile" data-cy="nav-profile">
                     <NavDropdown.Item data-cy="profile">
-                      Profile
+                      {t('nav.profile')}
                     </NavDropdown.Item>
                   </LinkContainer>
+                  <LinkContainer to="/tracker">
+                    <NavDropdown.Item>{t('nav.tracker')}</NavDropdown.Item>
+                  </LinkContainer>
                   <NavDropdown.Item onClick={logoutHandler}>
-                    Logout
+                    {t('nav.logout')}
                   </NavDropdown.Item>
                 </NavDropdown>
               ) : (
                 <LinkContainer to="/login">
                   <Nav.Link>
-                    <i className="fas fa-user"></i> Sign-in
+                    <i className="fas fa-user"></i> {t('nav.signIn')}
                   </Nav.Link>
                 </LinkContainer>
               )}
-              <LinkContainer to='/cart' data-cy='nav-btn-cart'>
+              <LinkContainer to="/cart" data-cy="nav-btn-cart">
                 <Nav.Link>
-                  <i className='fas fa-shopping-cart'></i>
+                  <i className="fas fa-shopping-cart"></i>
                   {cartItems && cartItems.length > 0 && (
                     <div
-                      className='bg-danger text-center'
+                      className="bg-danger text-center"
                       style={{
                         borderRadius: '50%',
                         height: '18px',
@@ -140,7 +171,7 @@ const Header = () => {
                       }}
                     >
                       <span
-                        className='text-center fw-bold'
+                        className="text-center fw-bold"
                         style={{
                           position: 'relative',
                           top: '-5px',
@@ -153,7 +184,7 @@ const Header = () => {
                   )}
                   {cartItems && cartItems.length > 0 && (
                     <>
-                      <span className='fw-bold'>
+                      <span className="fw-bold">
                         / $
                         {cartItems
                           .reduce((acc, item) => acc + item.qty * item.price, 0)

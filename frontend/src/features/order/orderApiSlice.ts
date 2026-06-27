@@ -8,6 +8,13 @@ type ShippingAddress = {
   country: string;
 };
 
+export type OrderStatus =
+  | 'Pending'
+  | 'Processing'
+  | 'Shipped'
+  | 'Delivered'
+  | 'Cancelled';
+
 interface OrderCreateResponse {
   taxPrice: number;
   shippingPrice: number;
@@ -26,6 +33,7 @@ interface OrderCreateResponse {
   }[];
   shippingAddress: ShippingAddress;
   paymentMethod: string;
+  status: OrderStatus;
   createdAt: string;
   updatedAt: string;
   __v: number;
@@ -46,6 +54,7 @@ interface OrderCreateRequestBody {
     country: string;
   };
   paymentMethod: string;
+  status?: OrderStatus;
   taxPrice: number;
   shippingPrice: number;
   totalPrice: number;
@@ -75,6 +84,7 @@ interface MyOrder {
     qty: number;
   }[];
   paymentMethod: string;
+  status?: OrderStatus;
   createdAt: string;
   updatedAt: string;
   __v: number;
@@ -106,11 +116,19 @@ export interface OrderDetails {
     qty: number;
   }[];
   paymentMethod: string;
+  status?: OrderStatus;
   createdAt: string;
   updatedAt: string;
   __v: number;
   paidAt?: string;
   deliveredAt?: string;
+}
+
+export interface OrderListResponse {
+  orders: OrderDetails[];
+  page: number;
+  pages: number;
+  totalOrders: number;
 }
 
 export const orderApiSlice = createApi({
@@ -159,10 +177,17 @@ export const orderApiSlice = createApi({
         },
       }),
 
-      orderList: builder.query<OrderDetails[], boolean | void>({
-        query() {
+      orderList: builder.query<
+        OrderListResponse,
+        { page?: number; status?: string; pageSize?: number } | void
+      >({
+        query(args) {
+          const page = args?.page || 1;
+          const status = args?.status || 'All';
+          const pageSize = args?.pageSize || 10;
+
           return {
-            url: '/',
+            url: `/?pageNumber=${page}&status=${status}&pageSize=${pageSize}`,
             method: 'GET',
           };
         },
@@ -192,6 +217,19 @@ export const orderApiSlice = createApi({
           };
         },
       }),
+
+      updateOrderStatus: builder.mutation<
+        OrderDetails,
+        { orderId: string; status: OrderStatus }
+      >({
+        query({ orderId, status }) {
+          return {
+            url: `/${orderId}/status`,
+            method: 'PUT',
+            body: { status },
+          };
+        },
+      }),
     };
   },
 });
@@ -203,4 +241,5 @@ export const {
   useOrderListQuery,
   usePayOrderMutation,
   useMarkOrderDeliveredMutation,
+  useUpdateOrderStatusMutation,
 } = orderApiSlice;

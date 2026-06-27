@@ -9,7 +9,7 @@ const AdminProductEditPage = () => {
 
   return (
     <>
-      <Meta title='Nutrition-Strat Edit Product'/>
+      <Meta title='aloev-yassine Edit Product'/>
       <Link to='/admin/productlist' className='btn btn-dark my-3'>
         Go Back
       </Link>

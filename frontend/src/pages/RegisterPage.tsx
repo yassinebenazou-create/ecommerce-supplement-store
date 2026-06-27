@@ -30,7 +30,7 @@ const RegisterPage = () => {
 
   return (
     <>
-      <Meta title="Nutrition-Strat Register" />
+      <Meta title="aloev-yassine Register" />
       <UserRegisterForm redirect={redirect} />
     </>
   );

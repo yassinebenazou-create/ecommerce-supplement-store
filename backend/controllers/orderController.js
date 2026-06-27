@@ -2,6 +2,9 @@ const axios = require('axios');
 const asyncHandler = require('express-async-handler');
 const { getOrderId, setPaymentId } = require('../services/levelDB');
 const Order = require('../models/orderModel');
+const {
+  sendOrderWhatsAppNotification,
+} = require('../services/whatsappNotifier');
 
 // @desc    Create new order
 // @route   POST /api/orders
@@ -11,6 +14,7 @@ const addOrderItems = asyncHandler(async (req, res) => {
     orderItems,
     shippingAddress,
     paymentMethod,
+    status,
     itemsPrice,
     taxPrice,
     shippingPrice,
@@ -26,6 +30,7 @@ const addOrderItems = asyncHandler(async (req, res) => {
       orderItems,
       shippingAddress,
       paymentMethod,
+      status: status || 'Pending',
       itemsPrice,
       taxPrice,
       shippingPrice,
@@ -33,6 +38,10 @@ const addOrderItems = asyncHandler(async (req, res) => {
     });
 
     const createdOrder = await order.save();
+
+    sendOrderWhatsAppNotification(createdOrder, req.user).catch((error) => {
+      console.error('WhatsApp order notification failed:', error.message);
+    });
 
     res.status(201).json(createdOrder);
   }
@@ -48,6 +57,15 @@ const getOrderById = asyncHandler(async (req, res) => {
   );
 
   if (order) {
+    if (
+      order.user &&
+      !req.user.isAdmin &&
+      order.user._id.toString() !== req.user._id.toString()
+    ) {
+      res.status(403);
+      throw new Error('Not authorized to access this order');
+    }
+
     res.json(order);
   } else {
     res.status(404);
@@ -87,6 +105,9 @@ const updateOrderToPaid = asyncHandler(async (req, res) => {
     if (order && data.status === 'COMPLETED') {
       order.isPaid = true;
       order.paidAt = Date.now();
+      if (!order.status || order.status === 'Pending') {
+        order.status = 'Processing';
+      }
       order.paymentResult = {
         id: data.id,
         status: data.status,
@@ -119,6 +140,7 @@ const updateOrderToDelivered = asyncHandler(async (req, res) => {
   if (order) {
     order.isDelivered = true;
     order.deliveredAt = Date.now();
+    order.status = 'Delivered';
 
     const updatedOrder = await order.save();
 
@@ -142,9 +164,66 @@ const getMyOrders = asyncHandler(async (req, res) => {
 // @route     GET /api/orders
 // @access    Private/Admin
 const getOrders = asyncHandler(async (req, res) => {
-  const orders = await Order.find({}).populate('user', 'id name');
+  const pageSize = Number(req.query.pageSize) || 10;
+  const page = Number(req.query.pageNumber) || 1;
+  const statusFilter =
+    req.query.status && req.query.status !== 'All'
+      ? { status: req.query.status }
+      : {};
 
-  res.json(orders);
+  const count = await Order.countDocuments(statusFilter);
+  const orders = await Order.find(statusFilter)
+    .populate('user', 'id name email')
+    .sort({ createdAt: -1 })
+    .limit(pageSize)
+    .skip(pageSize * (page - 1));
+
+  res.json({
+    orders,
+    page,
+    pages: Math.ceil(count / pageSize) || 1,
+    totalOrders: count,
+  });
+});
+
+// @dec       Update order status
+// @route     PUT /api/orders/:id/status
+// @access    Private/Admin
+const updateOrderStatus = asyncHandler(async (req, res) => {
+  const allowedStatuses = [
+    'Pending',
+    'Processing',
+    'Shipped',
+    'Delivered',
+    'Cancelled',
+  ];
+  const { status } = req.body;
+
+  if (!allowedStatuses.includes(status)) {
+    res.status(400);
+    throw new Error('Invalid order status');
+  }
+
+  const order = await Order.findById(req.params.id);
+
+  if (!order) {
+    res.status(404);
+    throw new Error('Order not found');
+  }
+
+  order.status = status;
+
+  if (status === 'Delivered') {
+    order.isDelivered = true;
+    order.deliveredAt = order.deliveredAt || Date.now();
+  } else {
+    order.isDelivered = false;
+    order.deliveredAt = undefined;
+  }
+
+  const updatedOrder = await order.save();
+
+  res.json(updatedOrder);
 });
 
 module.exports = {
@@ -154,4 +233,5 @@ module.exports = {
   updateOrderToDelivered,
   getMyOrders,
   getOrders,
+  updateOrderStatus,
 };

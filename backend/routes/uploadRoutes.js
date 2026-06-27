@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const router = express.Router();
+const { protect, admin } = require('../middleware/authMiddleware');
 
 const storage = multer.diskStorage({
   destination(req, file, cb) {
@@ -16,14 +17,14 @@ const storage = multer.diskStorage({
 });
 
 function checkFileType(file, cb) {
-  const filetypes = /jpg|jpeg|png/;
+  const filetypes = /jpg|jpeg|png|webp/;
   const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
   const mimetype = filetypes.test(file.mimetype);
 
   if (extname && mimetype) {
     return cb(null, true);
   } else {
-    cb('Images only!');
+    cb('Images only! Supported formats: jpg, jpeg, png, webp');
   }
 }
 
@@ -34,7 +35,7 @@ const upload = multer({
   },
 }).single('image');
 
-router.post('/', (req, res) => {
+router.post('/', protect, admin, (req, res) => {
   upload(req, res, (err) => {
     if (err instanceof multer.MulterError) {
       console.log(err);
@@ -45,7 +46,8 @@ router.post('/', (req, res) => {
       res.status(500);
       res.json({ error: err.message });
     }
-    res.send(`/${req.file.path}`);
+    const normalizedPath = `/${req.file.path.replace(/\\/g, '/')}`;
+    res.send(normalizedPath);
   });
 });
 

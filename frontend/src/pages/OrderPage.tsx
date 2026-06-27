@@ -137,7 +137,7 @@ const OrderPage = () => {
 
   return (
     <Row>
-      <Meta title="Nutrition-Strat Order" />
+      <Meta title="aloev-yassine Order" />
       <Col>
         <ListGroup variant="flush">
           <OrderUserDeliverInfo data={data} orderId={orderId} />

@@ -9,7 +9,7 @@ const AuthenticityPage = () => {
 
   return (
     <>
-      <Meta title="Nutrition-Strat Authenticity" />
+      <Meta title="aloev-yassine Authenticity" />
       <Row className="text-center py-2">
         <Col className="px-0">
           <div
@@ -47,7 +47,7 @@ const AuthenticityPage = () => {
       <Row>
         <Col className="p-4">
           <h5>
-            Nutri-Strat’s shield of trust is our guarantee that the products
+              aloev-yassine&apos;s shield of trust is our guarantee that the products
             sold on the site are 100% Authentic and only sourced directly from
             brands or their authorized distributors.
           </h5>
@@ -93,17 +93,17 @@ const AuthenticityPage = () => {
           <ListGroup variant="flush">
             <ListGroup.Item>
               <i className="fas fa-check text-success px-2"></i>
-              Products delivered from Nutri-Strat warehouse directly to the
+              Products delivered from aloev-yassine warehouse directly to the
               consumers.
             </ListGroup.Item>
             <ListGroup.Item>
               <i className="fas fa-check text-success px-2"></i>
-              Stock procured at Nutri-Strat directly from brands & authorised
+              Stock procured at aloev-yassine directly from brands & authorised
               importers.
             </ListGroup.Item>
             <ListGroup.Item>
               <i className="fas fa-check text-success px-2"></i>
-              Nutri-Strat certified as authorised retailer by all major brands
+              aloev-yassine certified as authorised retailer by all major brands
               and importers.
             </ListGroup.Item>
             <ListGroup.Item>

@@ -7,9 +7,11 @@ import ErrorMessage from '../../components/ErrorMessage';
 
 import { useFetchProductLatestListQuery } from './productApiSlice';
 import { Link } from 'react-router-dom';
+import { useI18n } from '../../i18n/I18nProvider';
 
 const LatestProducts = () => {
   const { data, error, isLoading, isError } = useFetchProductLatestListQuery();
+  const { t } = useI18n();
 
   if (isLoading) {
     return <Loader />;
@@ -26,20 +28,20 @@ const LatestProducts = () => {
           <Row xs='auto'>
             <Col>
               <h5
-                className='fw-bold'
+                className="fw-bold"
                 style={{ position: 'relative', top: '7px' }}
               >
-                <i className='fas fa-bolt'></i>
-                &nbsp; LATEST PRODUCTS
+                <i className="fas fa-bolt"></i>
+                &nbsp; {t('home.latestProducts')}
               </h5>
             </Col>
             <Col>
               <Link
-                to='/products'
-                className='btn btn-success'
-                data-cy='view-all'
+                to="/products"
+                className="btn btn-success"
+                data-cy="view-all"
               >
-                View All
+                {t('home.viewAll')}
               </Link>
             </Col>
           </Row>
